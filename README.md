@@ -61,7 +61,7 @@ The usage examples below assume the package is imported as:
 
 * The location of the marker relative to the gray shading and the white contours for CC embodies the definitional relationship (URMSD/SDQ)^2 = 1 - VS\*CC among the pattern difference and its amplitude and phase contributions, in which there are two contributions to increasing URMSD/SDQ: (a) the extent to which VS is less than 1 (amplitude), and (b) the extent to which CC is less than 1 (phase).
 
-* A marker located on the dotted black radial grid lines (at 67.5 degrees leftward and rightward from the vertically upward axis) indicates equal contributions to URMSD/SDQ, per (URMSD/SDQ)^2 = 1 - VS\*CC, by (a) the extent to which VS is less than 1 (amplitude), and (b) the extent to which CC is less than 1 (phase).
+* A marker located on the dashed black radial grid lines (at 67.5 degrees leftward and rightward from the vertically upward axis) indicates equal contributions to URMSD/SDQ, per (URMSD/SDQ)^2 = 1 - VS\*CC, by (a) the extent to which VS is less than 1 (amplitude), and (b) the extent to which CC is less than 1 (phase).
 
 * A marker located outside that sector indicates the main contributor to URMSD/SDQ is the extent to which VS is less than 1 (amplitude); conversely, marker located in upper central sector of polar plot between the two dotted black radial grid lines indicates the main contributor to URMSD/SDQ is the extent to which CC is less than 1 (phase).
 
