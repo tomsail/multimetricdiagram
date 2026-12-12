@@ -36,7 +36,7 @@ One group of model-observation pairs; default marker style, no marker labels; le
     ```
 
     <iframe
-      src="../assets/example_bokeh1.html"
+      src="assets/example_bokeh1.html"
       width="100%"
       height="780"
       style="border:none;"
@@ -77,7 +77,7 @@ Same as Ex 1, but: one label per markerstick; labeledmarker legend.
     ```
 
     <iframe
-      src="../assets/example_bokeh1.html"
+      src="assets/example_bokeh1.html"
       width="100%"
       height="780"
       style="border:none;"
@@ -182,7 +182,7 @@ Groups of Ex 2 and Ex 3 superposed on one diagram; labeledmarker legend with two
     ```
 
     <iframe
-      src="../assets/example_bokeh2.html"
+      src="assets/example_bokeh2.html"
       width="100%"
       height="780"
       style="border:none;"
@@ -239,7 +239,7 @@ Vector inputs (near-surface current); six model-observation pairs whose markerst
     ```
 
     <iframe
-      src="../assets/example_bokeh3.html"
+      src="assets/example_bokeh3.html"
       width="100%"
       height="780"
       style="border:none;"
@@ -297,7 +297,7 @@ Same as Ex 2, but on a Taylor diagram (`multimetricdiagram.alt.taylor` for Matpl
     **`patternonly=True`** (markers only, no bias sticks):
 
     <iframe
-      src="../assets/example_bokeh5_patternonly.html"
+      src="assets/example_bokeh5_patternonly.html"
       width="100%"
       height="750"
       style="border:none;"
@@ -307,7 +307,7 @@ Same as Ex 2, but on a Taylor diagram (`multimetricdiagram.alt.taylor` for Matpl
     **`patternonly=False`** (default, with bias sticks):
 
     <iframe
-      src="../assets/example_bokeh5.html"
+      src="assets/example_bokeh5.html"
       width="100%"
       height="750"
       style="border:none;"
@@ -351,7 +351,7 @@ In Bokeh, markersticks can be colored by an additional variable (here, station b
     ```
 
     <iframe
-      src="../assets/example_bokeh4.html"
+      src="assets/example_bokeh4.html"
       width="100%"
       height="780"
       style="border:none;"
