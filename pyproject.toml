@@ -35,6 +35,8 @@ Repository = "https://github.com/oceanmodeling/multimetricdiagram"
 Issues = "https://github.com/oceanmodeling/multimetricdiagram/issues"
 
 [project.optional-dependencies]
+bokeh = ["bokeh>=3.3", "colorcet"]
+docs = ["zensical", "mkdocstrings-python"]
 test = ["pytest", "pytest-cov"]
 dev = ["ruff", "pylint"]
 

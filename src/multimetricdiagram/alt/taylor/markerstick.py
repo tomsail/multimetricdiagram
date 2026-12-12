@@ -5,23 +5,9 @@ from typing import Any
 
 import numpy as np
 
+from ..._geometry import taylor_markerstick_geometry, validate_taylor_metrics
 from ...markerstick import MarkerStick, _draw_markerstick, _label_dicts
 from .axes import _OPTIONS_ATTR
-
-_REQUIRED = {
-    'MSD',
-    'OSD',
-    'CC',
-    'RMSD',
-    'URMSD',
-    'MB',
-    'n',
-    'ddof',
-    'MSDonOSD',
-    'RMSDonOSD',
-    'URMSDonOSD',
-    'MBonOSD',
-}
 
 
 def add_markerstick(
@@ -76,27 +62,7 @@ def add_markerstick(
     options = getattr(ax, _OPTIONS_ATTR, None)
     if options is None:
         raise ValueError("ax must be the polar axes returned by taylor.make_fig_axes()")
-    missing = _REQUIRED - set(metrics.keys())
-    if missing:
-        raise ValueError(f'Missing metrics: {missing}')
-    if metrics['ddof'] not in (0, 1):
-        raise ValueError(f"metrics['ddof'] must be 0 or 1, got {metrics['ddof']!r}")
-    f = metrics['n'] / (metrics['n'] - metrics['ddof'])
-    k = metrics['MSDonOSD']
-    consistency_pairs = (
-        (metrics['RMSDonOSD'] ** 2, metrics['URMSDonOSD'] ** 2 / f + metrics['MBonOSD'] ** 2),
-        (metrics['URMSDonOSD'] ** 2, k**2 + 1 - 2 * k * metrics['CC']),
-        *(
-            (metrics[f'{key}onOSD'] * metrics['OSD'], metrics[key])
-            for key in ('MSD', 'RMSD', 'URMSD', 'MB')
-        ),
-    )
-    if any(not np.isclose(a, b) for a, b in consistency_pairs):
-        raise ValueError(
-            'Inconsistent metrics: must satisfy (RMSD/OSD)² = (URMSD/OSD)²/f + (MB/OSD)² '
-            '(f = n/(n-ddof)), (URMSD/OSD)² = (MSD/OSD)² + 1 - 2*(MSD/OSD)*CC, and '
-            'XonOSD = X/OSD for X = MSD, RMSD, URMSD, MB'
-        )
+    validate_taylor_metrics(metrics)
     if options['patternonly'] and metrics['MBonOSD'] != 0:
         raise ValueError(
             "the diagram is pattern-only (make_fig_axes(patternonly=True)) but metrics has "
@@ -117,15 +83,14 @@ def add_markerstick(
             " or pass the metrics to make_fig_axes(metrics=...) to choose quadrants from them"
         )
     if options['normalized']:
-        r, mb = metrics['MSDonOSD'], metrics['MBonOSD']
+        r = metrics['MSDonOSD']
     else:
         if not np.isclose(metrics['OSD'], options['osd']):
             raise ValueError(
                 f"metrics['OSD']={metrics['OSD']!r} differs from the diagram's "
                 f"osd={options['osd']!r}"
             )
-        r, mb = metrics['MSD'], metrics['MB']
-    star_r = options['star_r']
+        r = metrics['MSD']
     if r > options['r_max'] * (1 + 1e-9):
         warnings.warn(
             f"marker at radius {r:.3g} is beyond r_max={options['r_max']:g}; re-run "
@@ -134,19 +99,20 @@ def add_markerstick(
             stacklevel=2,
         )
 
-    # marker position; unit vector (ex, ey) from the star to the marker
-    theta = np.arccos(np.clip(cc, -1.0, 1.0))
-    x0, y0 = r * np.cos(theta), r * np.sin(theta)
-    d = np.hypot(x0 - star_r, y0)
-    ex, ey = (0.0, 1.0) if np.isclose(d / star_r, 0.0) else ((x0 - star_r) / d, y0 / d)
-    # stick: tangent to the circle about the star, clockwise about it if MB > 0
-    x1, y1 = x0 + mb * ey, y0 - mb * ex
+    geom = taylor_markerstick_geometry(
+        metrics,
+        quadrants=options['quadrants'],
+        normalized=options['normalized'],
+        star_r=options['star_r'],
+        patternonly=options['patternonly'],
+        validate=False,
+    )
     return _draw_markerstick(
         ax,
-        (theta, r),
-        (np.arctan2(y1, x1), np.hypot(x1, y1)),
-        np.degrees(np.arctan2(ey, ex)) - 90,
-        mb < 0,
+        (geom.theta, geom.r),
+        (geom.theta_end, geom.r_end),
+        geom.rotation_deg,
+        geom.mb_negative,
         markerstick_style,
         label_dicts,
     )

@@ -1,0 +1,76 @@
+name: Documentation
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install package and documentation dependencies
+        run: |
+          python -m pip install -U pip
+          python -m pip install -e ".[bokeh,docs]"
+      - name: Configure GitHub Pages
+        id: pages
+        if: github.event_name != 'pull_request'
+        uses: actions/configure-pages@v5
+      - name: Set repository-specific site URL and repo metadata
+        if: github.event_name != 'pull_request'
+        env:
+          BASE_URL: ${{ steps.pages.outputs.base_url }}
+          REPO_URL: ${{ github.server_url }}/${{ github.repository }}
+          REPO_NAME: ${{ github.repository }}
+        run: |
+          python - <<'PY'
+          import os, re
+          from pathlib import Path
+
+          cfg = Path("zensical.toml")
+          text = cfg.read_text(encoding="utf-8")
+          base_url = os.environ["BASE_URL"].rstrip("/") + "/"
+          repo_url = os.environ["REPO_URL"]
+          repo_name = os.environ["REPO_NAME"]
+
+          text = re.sub(r'^site_url = .*$', f'site_url = "{base_url}"', text, flags=re.M)
+          text = re.sub(r'^repo_url = .*$', f'repo_url = "{repo_url}"', text, flags=re.M)
+          text = re.sub(r'^repo_name = .*$', f'repo_name = "{repo_name}"', text, flags=re.M)
+          cfg.write_text(text, encoding="utf-8")
+          PY
+      - name: Build documentation
+        run: zensical build --clean
+      - name: Upload Pages artifact
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    if: github.event_name != 'pull_request'
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

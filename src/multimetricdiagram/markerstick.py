@@ -21,10 +21,8 @@ from ._defaults import (
     MARKERSTICK_COLOR,
     STICK_LINEWIDTH,
 )
+from ._geometry import markerstick_geometry, validate_metrics
 from ._text import text_polar
-
-# |1 - r²| (= VS*CC) below this counts as r = 1: the marker is on the CC = 0 ring
-_RING_TOL = 1e-12
 
 
 class MarkerStick(NamedTuple):
@@ -98,74 +96,15 @@ def add_markerstick(
         Thin marker edge ('linewidths'), thick stick ('linewidth'):
             mmd.add_markerstick(ax, metrics, markerstick_style={'linewidths': 0.5, 'linewidth': 4})
     """
-    required_metrics = {
-        'RMSDonSDQ',
-        'URMSDonSDQ',
-        'MBonSDQ',
-        'CC',
-        'VS',
-        'MSD',
-        'OSD',
-        'n',
-        'ddof',
-    }
-    missing = required_metrics - set(metrics.keys())
-    if missing:
-        raise ValueError(f'Missing metrics: {missing}')
-    if metrics['ddof'] not in (0, 1):
-        raise ValueError(f"metrics['ddof'] must be 0 or 1, got {metrics['ddof']!r}")
-    f = metrics['n'] / (metrics['n'] - metrics['ddof'])
-    consistency_pairs = (
-        (metrics['RMSDonSDQ'] ** 2, metrics['URMSDonSDQ'] ** 2 / f + metrics['MBonSDQ'] ** 2),
-        (metrics['URMSDonSDQ'] ** 2, 1 - metrics['VS'] * metrics['CC']),
-        (
-            metrics['VS'],
-            2 * metrics['MSD'] * metrics['OSD'] / (metrics['MSD'] ** 2 + metrics['OSD'] ** 2),
-        ),
-    )
-    if any(not np.isclose(a, b) for a, b in consistency_pairs):
-        raise ValueError(
-            'Inconsistent metrics: must satisfy (RMSD/SDQ)² = (URMSD/SDQ)²/f + (MB/SDQ)² '
-            '(f = n/(n-ddof)), (URMSD/SDQ)² = 1 - VS*CC, and VS = 2*MSD*OSD/(MSD² + OSD²)'
-        )
+    validate_metrics(metrics)
     label_dicts = _label_dicts(label_info)
-
-    # marker position: r = URMSD/SDQ; theta from CC, or from VS on the CC = 0 ring (r ~ 1)
-    r = metrics["URMSDonSDQ"]
-    if np.isclose(r, 0.0):
-        theta_deg = 90.0
-    elif abs(1 - r * r) < _RING_TOL:
-        theta_deg = -45 + 135 * metrics["VS"]
-    elif r < 1:
-        theta_deg = -45 + 135 * np.log(metrics["CC"]) / np.log(1 - r * r)
-    elif r < np.sqrt(2):
-        theta_deg = -45 + 135 * np.log(-metrics["CC"]) / np.log(r * r - 1)
-    else:
-        theta_deg = 90.0
-    if not np.isfinite(theta_deg):
-        raise ValueError(
-            f"marker angle is not finite: CC={metrics['CC']!r} is inconsistent with "
-            f"URMSD/SDQ={r!r} (CC must be > 0 where URMSD/SDQ < 1, and < 0 where > 1)"
-        )
-    if metrics["MSD"] < metrics["OSD"]:  # mirror into the left half
-        theta_deg = 225 - (theta_deg + 45)
-    theta = np.deg2rad(theta_deg)
-    # stick: tangent to the circle at the marker, length |MB/SDQ|, clockwise if MB/SDQ > 0
-    x0 = r * np.cos(theta)
-    y0 = r * np.sin(theta)
-    tx = -np.sin(theta)
-    ty = np.cos(theta)
-    stick_len = -metrics["MBonSDQ"]
-    x1 = x0 + stick_len * tx
-    y1 = y0 + stick_len * ty
-    r_end = np.sqrt(x1**2 + y1**2)
-    theta_end = np.angle(x1 + y1 * 1j)
+    geom = markerstick_geometry(metrics, validate=False)
     return _draw_markerstick(
         ax,
-        (theta, r),
-        (theta_end, r_end),
-        theta_deg - 90,
-        metrics['MBonSDQ'] < 0,
+        (geom.theta, geom.r),
+        (geom.theta_end, geom.r_end),
+        geom.rotation_deg,
+        geom.mb_negative,
         markerstick_style,
         label_dicts,
     )

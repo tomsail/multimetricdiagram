@@ -29,5 +29,10 @@ Thumbs.db
 # Figures produced by local runs
 *.png
 !docs/*.png
+!docs/assets/*.png
 !usage_examples/*.png
 *.pdf
+
+# Documentation build artifacts
+site/
+.cache/
