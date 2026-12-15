@@ -36,9 +36,12 @@ def make_fig_axes(
         metrics: List or tuple of calculate_metrics() dicts, to choose rings from. Pass the
             metrics for every markerstick you plan to add. If more may come later, keep the ring
             with rings=2. An empty list is allowed, for a blank diagram.
-        rings: None (default: 2 if metrics is empty or any dict in it has CC < 0, else 1), or 1
-            (inner circle only, CC >= 0) or 2 (inner circle and CC < 0 ring) to choose. A CC
-            that is negative only by rounding (>= -1e-12) counts as 0. With 1 ring,
+        rings: can take the following values :
+            - None (Auto - default): 2 if metrics is empty or any dict in it has CC < 0, else 1),
+            - 1 (inner circle only, CC >= 0)
+            - 2 (inner circle and CC < 0 ring) to choose.
+
+            A CC that is negative only by rounding (>= -1e-12) counts as 0. With ring=1,
             add_markerstick() raises for CC < 0; make_fig_axes() does not.
         return_artists: False (default): return (fig, ax_polar, ax_legend). True: also return
             a dict of the background artists, grouped, to restyle or remove them (e.g.
